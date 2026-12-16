@@ -1,4 +1,4 @@
-# Money Manager
+﻿# Money Manager
 
 React + Vite app with Supabase (database + login) and hosting on Vercel.
 
@@ -20,6 +20,8 @@ React + Vite app with Supabase (database + login) and hosting on Vercel.
 > grant usage on schema public to authenticated;
 > grant select, insert, update, delete on public.transactions to authenticated;
 > ```
+
+For both new and existing databases, run `loan_repayments.sql` in the Supabase SQL Editor after the `loans` table exists. This adds repayment history and the function that saves repayments, remaining balances, and ledger entries together. Existing returned loans are preserved as full repayments without adding duplicate ledger entries. The migration can be run again safely.
 
 ## 3. Create your login (only you)
 
@@ -142,7 +144,9 @@ The environment variables are missing in Vercel. To fix it:
 - **Overall**: See your all-time summary and totals for each month.
 - **Loans**:
   - Track money you borrowed and money you lent, and see the "You owe" and "Owed to you" totals.
-  - **Mark returned** adds the reverse ledger entry automatically.
+  - **Mark returned** lets you record a partial or full repayment with a date and optional note.
+  - Each loan shows its original amount, total returned, remaining balance, and repayment history. Summary totals use the remaining balance.
+  - Loans become returned only when fully repaid. If daily credit/debit is enabled for the loan, each repayment adds only that amount to the ledger.
 - **Export CSV**: Download all your transactions as a backup.
 
 ## Security notes
@@ -151,3 +155,4 @@ The environment variables are missing in Vercel. To fix it:
 - Row-level security means your account can only read and change its own rows.
 - The anon or publishable key is safe in frontend code. The secret or service_role key is **not**.
 - Keep `.env` out of GitHub (`.gitignore` already handles this).
+

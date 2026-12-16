@@ -47,3 +47,18 @@ tbody tr { cursor:pointer; } tbody tr:hover { background:var(--paper); }
 button.sm { padding:6px 10px; font-size:.85rem; }
 .check { display:flex; gap:8px; align-items:center; font-size:.9rem; color:var(--muted); }
 .check input { width:18px; height:18px; padding:0; }
+.loans > li { display:block; }
+.loan-row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.loan-row .loan-info { flex:1; min-width:150px; overflow-wrap:anywhere; }
+.loan-info small, .loan-balance small { display:block; margin-top:4px; }
+.loan-row .loan-balance { flex:0 0 auto; text-align:right; }
+.loan-repayment p { margin:0; }
+.repayment-fields { border:0; padding:0; margin:0; min-width:0; display:grid; gap:10px; }
+.repayment-fields label { display:grid; gap:4px; font-size:.9rem; flex:1; min-width:0; }
+.repayment-fields input { width:100%; min-width:0; }
+.loan-history { margin-top:10px; font-size:.9rem; }
+.loan-history summary { cursor:pointer; color:var(--muted); }
+.repayment-entry { margin-top:8px; padding:8px; border-left:2px solid var(--line); }
+.repayment-entry .row { justify-content:space-between; }
+.repayment-entry p { margin:4px 0 0; overflow-wrap:anywhere; }
+.loan-row button:disabled, .repayment-fields button:disabled { cursor:wait; opacity:.6; }
