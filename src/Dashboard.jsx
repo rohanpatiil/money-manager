@@ -21,7 +21,7 @@ function Summary({ t }) {
   )
 }
 
-export default function Dashboard({ user }) {
+export default function Dashboard({ user, onSignOut, busy, authError }) {
   const [rows, setRows] = useState([])
   const [tab, setTab] = useState('day')
   const [date, setDate] = useState(today())
@@ -74,9 +74,10 @@ export default function Dashboard({ user }) {
         <div className="row">
           <span className="muted small">{user.email}</span>
           <button className="ghost" onClick={exportCsv}>Export CSV</button>
-          <button className="ghost" onClick={() => supabase.auth.signOut()}>Sign out</button>
+          <button className="ghost" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
         </div>
       </header>
+      {authError && <p className="err" role="alert">{authError}</p>}
 
       <nav>
         {[['day', 'Day'], ['month', 'Month'], ['overall', 'Overall'], ['loans', 'Loans']].map(([k, l]) =>

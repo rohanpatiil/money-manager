@@ -1,16 +1,11 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './supabase'
+import useSession from './hooks/useSession'
 import Login from './Login'
 import Dashboard from './Dashboard'
 
 export default function App() {
-  const [session, setSession] = useState(null)
-  const [ready, setReady] = useState(false)
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true) })
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
-    return () => data.subscription.unsubscribe()
-  }, [])
-  if (!ready) return <p className="center">Loading…</p>
-  return session ? <Dashboard user={session.user} /> : <Login />
+  const { user, busy, error, authenticate } = useSession()
+  if (user === undefined) return <p className="center">Loading…</p>
+  return user
+    ? <Dashboard key={user.id} user={user} onSignOut={() => authenticate()} busy={busy} authError={error} />
+    : <Login onSignIn={authenticate} busy={busy} error={error} />
 }
