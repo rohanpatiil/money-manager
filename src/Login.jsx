@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Brand } from './Icon'
 
 export default function Login({ onSignIn, busy, error }) {
   const [email, setEmail] = useState('')
@@ -11,10 +12,11 @@ export default function Login({ onSignIn, busy, error }) {
   return (
     <div className="login">
       <form onSubmit={signIn} className="panel">
-        <h1>Money Manager</h1>
+        <Brand />
+        <h1>Welcome back</h1>
         <p className="muted">Sign in to see your ledger.</p>
-        <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required /></label>
-        <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
+        <label>Email<input type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required /></label>
+        <label>Password<input type="password" autoComplete="current-password" placeholder="Enter your password" value={password} onChange={e => setPassword(e.target.value)} required /></label>
         {error && <p className="err">{error}</p>}
         <button disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
       </form>

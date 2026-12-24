@@ -125,12 +125,14 @@ export default function Loans({ onLedgerChange }) {
         <div><span>Others owe you</span><b className="cr">{inr(owedToYou)}</b></div>
       </div>
 
+      <div className="loan-layout">
       <form onSubmit={add} className="panel add">
+        <h2>New loan</h2>
         <div className="seg">
           <button type="button" className={form.kind === 'borrowed' ? 'on credit' : ''}
-            onClick={() => setForm({ ...form, kind: 'borrowed' })}>I borrowed (took)</button>
+            onClick={() => setForm({ ...form, kind: 'borrowed' })}>I borrowed</button>
           <button type="button" className={form.kind === 'lent' ? 'on debit' : ''}
-            onClick={() => setForm({ ...form, kind: 'lent' })}>I lent (gave)</button>
+            onClick={() => setForm({ ...form, kind: 'lent' })}>I lent</button>
         </div>
         <input placeholder={form.kind === 'borrowed' ? 'Borrowed from (name)' : 'Lent to (name)'} value={form.person}
           onChange={e => setForm({ ...form, person: e.target.value })} required />
@@ -147,14 +149,17 @@ export default function Loans({ onLedgerChange }) {
         <button>Save loan</button>
       </form>
 
-      <h2>Pending ({pending.length})</h2>
+      <div className="loan-records">
+      <h2>Pending <span className="tag">{pending.length}</span></h2>
       {pending.length === 0 ? <p className="muted">Nothing pending. Everyone is settled.</p> :
         <ul className="list loans">{pending.map(l => <LoanItem key={l.id} l={l} returns={returns} onRemove={remove} />)}</ul>}
 
       {done.length > 0 && <>
-        <h2>Returned ({done.length})</h2>
+        <h2>Returned <span className="tag">{done.length}</span></h2>
         <ul className="list loans">{done.map(l => <LoanItem key={l.id} l={l} returns={returns} onRemove={remove} />)}</ul>
       </>}
+      </div>
+      </div>
     </section>
   )
 }

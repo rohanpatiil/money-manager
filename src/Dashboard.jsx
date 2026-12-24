@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from './supabase'
 import Loans from './Loans'
+import { Brand, Icon } from './Icon'
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD, local time
 const inr = n => '₹' + Number(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -14,9 +15,9 @@ const monthName = m => new Date(m + '-01').toLocaleDateString('en-IN', { month: 
 function Summary({ t }) {
   return (
     <div className="sum">
-      <div><span>Credit</span><b className="cr">{inr(t.credit)}</b></div>
-      <div><span>Debit</span><b className="dr">{inr(t.debit)}</b></div>
-      <div><span>Balance</span><b className={t.balance < 0 ? 'dr' : ''}>{inr(t.balance)}</b></div>
+      <div className="balance"><span><Icon name="balance" />Net balance</span><b>{inr(t.balance)}</b></div>
+      <div><span><Icon name="credit" />Credit</span><b className="cr">{inr(t.credit)}</b></div>
+      <div><span><Icon name="debit" />Debit</span><b className="dr">{inr(t.debit)}</b></div>
     </div>
   )
 }
@@ -70,46 +71,62 @@ export default function Dashboard({ user, onSignOut, busy, authError }) {
   return (
     <div className="wrap">
       <header>
-        <h1>Money Manager</h1>
+        <Brand />
+        <nav aria-label="Ledger views">
+          {[['day', 'Day'], ['month', 'Month'], ['overall', 'Overall'], ['loans', 'Loans']].map(([k, l]) =>
+            <button key={k} aria-pressed={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+              <Icon name={k} />{l}</button>)}
+        </nav>
         <div className="row">
-          <span className="muted small">{user.email}</span>
-          <button className="ghost" onClick={exportCsv}>Export CSV</button>
-          <button className="ghost" disabled={busy} onClick={onSignOut}>{busy ? 'Signing out…' : 'Sign out'}</button>
+          <span className="avatar" title={user.email} aria-label={user.email}>{user.email?.[0].toUpperCase()}</span>
+          <button className="ghost" disabled={busy} onClick={onSignOut}><Icon name="exit" />{busy ? 'Signing out…' : 'Sign out'}</button>
         </div>
       </header>
       {authError && <p className="err" role="alert">{authError}</p>}
 
-      <nav>
-        {[['day', 'Day'], ['month', 'Month'], ['overall', 'Overall'], ['loans', 'Loans']].map(([k, l]) =>
-          <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
-      </nav>
+      <div className="toolbar">
+        <h1>{{ day: 'Daily overview', month: 'Monthly overview', overall: 'All time', loans: 'Loans' }[tab]}</h1>
+        <div className="row">
+          {tab === 'day' && <>
+            {date !== today() && <button className="ghost" onClick={() => setDate(today())}>Today</button>}
+            <input aria-label="Entry date" type="date" value={date} onChange={e => setDate(e.target.value)} />
+          </>}
+          {tab === 'month' && <input aria-label="Month" type="month" value={month} onChange={e => setMonth(e.target.value)} />}
+          <button className="ghost" onClick={exportCsv}><Icon name="export" />Export CSV</button>
+        </div>
+      </div>
       {msg && <p className="err">{msg}</p>}
 
       {tab === 'day' && <section>
-        <div className="row"><input type="date" value={date} onChange={e => setDate(e.target.value)} />
-          {date !== today() && <button className="ghost" onClick={() => setDate(today())}>Today</button>}</div>
+        <Summary t={totals(dayRows)} />
+        <div className="workspace">
         <form onSubmit={add} className="panel add">
+          <h2>New entry</h2>
           <div className="seg">
             {['debit', 'credit'].map(t => <button type="button" key={t}
               className={form.type === t ? 'on ' + t : ''} onClick={() => setForm({ ...form, type: t })}>
-              {t === 'debit' ? 'Debit (spent)' : 'Credit (received)'}</button>)}
+              <Icon name={t} />{t === 'debit' ? 'Debit' : 'Credit'}</button>)}
           </div>
-          <input type="number" step="0.01" min="0" placeholder="Amount ₹" value={form.amount}
-            onChange={e => setForm({ ...form, amount: e.target.value })} required />
-          <input placeholder="Note (optional)" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} />
-          <button>Add entry</button>
+          <label>Amount (₹)<input type="number" step="0.01" min="0" placeholder="0.00" value={form.amount}
+            onChange={e => setForm({ ...form, amount: e.target.value })} required /></label>
+          <label>Note (optional)<input placeholder="What was this for?" value={form.note} onChange={e => setForm({ ...form, note: e.target.value })} /></label>
+          <button><Icon name="plus" />Add entry</button>
         </form>
-        <Summary t={totals(dayRows)} />
-        {dayRows.length === 0 ? <p className="muted">No entries on this day. Add one above.</p> :
+        <div className="panel activity">
+        <h2>Transactions <span className="tag">{dayRows.length}</span></h2>
+        {dayRows.length === 0 ? <div className="empty"><Icon name="receipt" /><b>No transactions yet</b>
+          <span>Add an entry to see it here.</span></div> :
           <ul className="list">{dayRows.map(r => <li key={r.id}>
+            <i className={r.type}><Icon name={r.type} /></i>
             <span>{r.note || (r.type === 'credit' ? 'Received' : 'Spent')}</span>
             <b className={r.type === 'credit' ? 'cr' : 'dr'}>{r.type === 'credit' ? '+' : '−'}{inr(r.amount)}</b>
             <button className="x" onClick={() => remove(r.id)} aria-label="Delete">×</button>
           </li>)}</ul>}
+        </div>
+        </div>
       </section>}
 
       {tab === 'month' && <section>
-        <input type="month" value={month} onChange={e => setMonth(e.target.value)} />
         <h2>{monthName(month)}</h2>
         <Summary t={totals(monthRows)} />
         {days.length === 0 ? <p className="muted">No entries this month.</p> :
@@ -124,7 +141,6 @@ export default function Dashboard({ user, onSignOut, busy, authError }) {
       {tab === 'loans' && <Loans onLedgerChange={load} />}
 
       {tab === 'overall' && <section>
-        <h2>All time</h2>
         <Summary t={totals(rows)} />
         <table><thead><tr><th>Month</th><th>Credit</th><th>Debit</th><th>Net</th></tr></thead>
           <tbody>{months.map(([m, rs]) => { const t = totals(rs); return (
